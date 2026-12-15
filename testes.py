@@ -3,7 +3,7 @@
 import requests
 
 headers = {
-    "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1IiwiZXhwIjoxNzk0MjYxMTMxfQ.EzVOrnb3WPMKn_K6mCmufQyfrTrY7iqImUvaiQ9JwxI"
+    "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI3IiwiZXhwIjoxNzk3OTczNTIxfQ.v8i5fPBGfLpKYuYTJaIf744Cw-WocTOKCuT4pWLXYLo"
 }
 
 requisicao = requests.get("http://127.0.0.1:8000/auth/refresh", headers=headers)

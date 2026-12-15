@@ -21,6 +21,13 @@ def pegar_sessao(): #funcao criada criar a conexão com o banco e gerar uma sess
 
 def verificar_token(token: str = Depends(oauth2_schema), session: Session = Depends(pegar_sessao)): #verifica se o token passado é valido, se for válido retorna o usuário id 
 #o token é passado com o auth2_schema para ser passado como header da requisição e nao como query
+#a dependencia foi criado com o objetivo de nao ter que ficar passando a sessao do banco e o token como parametro para cada nova rota
+
+# Valida o token (assinatura e expiração, checadas pelo jwt.decode).
+# Se for inválido ou vencido, levanta erro 401.
+# Se for válido, extrai o "sub" (id do usuário, vem como texto, converter para número),
+# busca o usuário no banco com esse id e o retorna.
+# Se o usuário não existir, levanta erro 401.
     
     try:
      dic_info = jwt.decode(token, SECRET_KEY, ALGORITHM) #pega o jwt code enviado e retorna um dicionario  

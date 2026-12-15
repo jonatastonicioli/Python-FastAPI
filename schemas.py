@@ -4,6 +4,8 @@
 # Os parametros nao entrem na URL da rota (queryparameters) (http://127.0.0.1:8000/auth/criar_conta?email=tonicioli50%40gmail.com&senha=123&nome=jonatas), 
 # mas sim no corpo da requisicao (JSON) 
 
+#Faz a padronização da entrada de dados, se um dia quiser trocar o dados do POST, basta alterar no schema e ja padroniza em todas as rotas
+
 from pydantic import BaseModel 
 from typing import Optional
 

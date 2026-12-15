@@ -14,12 +14,12 @@ from datetime import datetime, timedelta, timezone
 auth_router = APIRouter(prefix="/auth", tags=["Rotas de Autenticacao"]) #tudo de autenticacao vai estar no prefixo dominio/auth, a tag é o nome que vai estar no /docs
 
 def criar_token(id_usuario, duracao_token = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)): #passar id_usuario obrigatoriamente, e se nao passar a duração do token
-#ele durará 30 minutos que é oq está no ACCESS_TOKEN_EXPIRE_MINUTES
+#ele durará 30 minutos que é oq está no ACCESS_TOKEN_EXPIRE_MINUTES, (30 min para access_token, 7 dias para refresh token)
    
-    data_expiracao = datetime.now(timezone.utc) + duracao_token  #o token expirará 30 minutos após a hora atual (timezone.utx = fuso horário do greenwich)
+    data_expiracao = datetime.now(timezone.utc) + duracao_token  #o token expirará 30 minutos após a hora atual (timezone.utc = fuso horário do greenwich)
     dic_info ={"sub": str(id_usuario), "exp": data_expiracao} #id_usuario = sub, exp=data_expiracao
 
-    jwt_codificado = jwt.encode(dic_info, SECRET_KEY, ALGORITHM)
+    jwt_codificado = jwt.encode(dic_info, SECRET_KEY, ALGORITHM) #gerando o JWT token do dicionario usando a SECRETKEY e o ALGORITHM do .env
 
     return jwt_codificado
 
@@ -27,8 +27,9 @@ def autenticar_usuario (email, senha, session):
     usuario = session.query(Usuario).filter(Usuario.email==email).first() #procura se tem um usuario com um email passado como parametro
     if not usuario: #nao achou o email passado como parametro no banco
         return False
-    elif not bcrypt_context.verify(senha, usuario.senha): #verifica se a senha criptografada cadastrada no banco é igual a senha passado pelo usuario, para isso tem que criptografar
-        #a senha passada pelo usuario (a funcao verify faz isso + verifica o salt), se nao bater cai no elif
+    elif not bcrypt_context.verify(senha, usuario.senha): #verifica se a senha criptografada cadastrada no banco é igual a senha passado pelo usuario, para isso tem que 
+        #criptografar a senha passada pelo usuario (a funcao verify faz isso + verifica o salt, e retorna true ou false), se nao bater cai no elif
+        #a senha criptografada no banco nunca é descriptografada para verificação, mas sim o post é criptografado 
         return False
     else: #se o email passado existe e a senha passada é igual a do banco a funcao retorna o objeto usuario correto
         return usuario
@@ -55,7 +56,7 @@ async def criar_conta(usuario_schema: UsuarioSchema, session: Session = Depends(
     if usuario: 
         #ja achou um usuario cadastrado com o mesmo email
         raise HTTPException(status_code=400, detail="E-mail do usuário já cadastrado!") #mensagem de erro ao usuario, usa raise ao inves de return para retornar o erro 400 e nao o codigo 200
-    else:
+    else: 
         #nao achou nenhum email igual ao que o usuario passou, entao efetivamente cria o usuario
 
         senha_criptografada = bcrypt_context.hash(usuario_schema.senha) #criando a hash com a senha do usuario importando o bcrypt_context declarado no arquivo main
@@ -75,7 +76,7 @@ async def login(login_schema: LoginSchema, session: Session = Depends(pegar_sess
 
     if not usuario: #se nao for encontrado usuario com o email passado da msg de erro
          
-         raise HTTPException(status_code=400, detail = "Usuário não encontrado ou senha incorreta")
+        raise HTTPException(status_code=400, detail = "Usuário não encontrado ou senha incorreta") #cai nos if's de autenticar usuario
     
     else:
         access_token = criar_token(usuario.id)
@@ -83,8 +84,8 @@ async def login(login_schema: LoginSchema, session: Session = Depends(pegar_sess
 
 
         return {
-            "access_token": access_token,
-            "refresh_token": refresh_token,
+            "access_token": access_token, #usado para fazer as requisições
+            "refresh_token": refresh_token, # gera novos access_tokens quando o atual expira (válido por 7 dias), um refresh token so é gerado qnd o usuario se logar
             "token_type": "Bearer"
         }
         # JWT TOKEN BEARER 
@@ -92,7 +93,7 @@ async def login(login_schema: LoginSchema, session: Session = Depends(pegar_sess
 
 @auth_router.get("/refresh")  
 async def use_refresh_token (usuario: Usuario = Depends(verificar_token)):
-    #verificar se o resfresh token ainda é valido (<7 dias)
+    #verificar se o resfresh token ainda é valido (<7 dias), se for valido vai extrair o sub (id) do jwt, vai procurar o objeto no banco com esse id, e vai retornar esse objeto
 
 
     access_token = criar_token(usuario.id)
