@@ -13,7 +13,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES")) #qua
 
 
 minha_api = FastAPI() #criando o objeto/instancia minha_api coma classe FastAPI, sem nenhum parametro
-oauth2_schema = OAuth2PasswordBearer(tokenUrl="auth/login") #estrutura usada para ler o JWT no header da requisição e não no body/query
+oauth2_schema = OAuth2PasswordBearer(tokenUrl="auth/login_form") #estrutura usada para ler o JWT no header da requisição e não no body/query
 
 bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto") #gera o objeto que é capaz de gerar o hash da senha (usa nas auth_routes)
 

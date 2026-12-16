@@ -9,6 +9,7 @@ from main import ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES, SECRET_KEY #criação d
 from schemas import UsuarioSchema, LoginSchema #usando schemas para os dados nao serem enviados no URL mas sim como JSON dentro da rota
 from jose import jwt, JWTError
 from datetime import datetime, timedelta, timezone
+from fastapi.security import OAuth2PasswordRequestForm
 
 
 auth_router = APIRouter(prefix="/auth", tags=["Rotas de Autenticacao"]) #tudo de autenticacao vai estar no prefixo dominio/auth, a tag é o nome que vai estar no /docs
@@ -89,7 +90,28 @@ async def login(login_schema: LoginSchema, session: Session = Depends(pegar_sess
             "token_type": "Bearer"
         }
         # JWT TOKEN BEARER 
-        # headers = {"Access-Token : Bearer token"}       
+        # headers = {"Access-Token : Bearer {token}"}   
+
+@auth_router.post("/login_form") 
+#Rota criada para usar o "Authorize" do Swagger do fastAPI, ela realiza o login padrao com as informações passadas no formulario
+#e cria um access token, o Swagger então passa esse token automaticamente para o header das próximas requisições
+#(Authorization: Bearer SEU_TOKEN) para uso nas rotas bloqueados
+async def login_form(dados_formulario: OAuth2PasswordRequestForm = Depends(), session: Session = Depends(pegar_sessao)): #para realizar o login tem que receber a sessão do banco + email e senha do schema login
+    
+    usuario = autenticar_usuario(dados_formulario.username, dados_formulario.password, session) #verificando se o usuario esta autenteico usando a funcao declarada no topo do auth_routes
+
+    if not usuario: #se nao for encontrado usuario com o email passado da msg de erro
+         
+        raise HTTPException(status_code=400, detail = "Usuário não encontrado ou senha incorreta") #cai nos if's de autenticar usuario
+    
+    else:
+        access_token = criar_token(usuario.id)
+
+        return {
+            "access_token": access_token, #usado para fazer as requisições
+            "token_type": "Bearer"
+        }
+        
 
 @auth_router.get("/refresh")  
 async def use_refresh_token (usuario: Usuario = Depends(verificar_token)):
