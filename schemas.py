@@ -13,8 +13,8 @@ class UsuarioSchema(BaseModel):
     nome: str
     email: str
     senha: str
-    ativo: Optional[bool]
-    admin: Optional[bool]
+    ativo: bool = True
+    admin: bool = False
 
     # class Config:
     #     from_attributes = True

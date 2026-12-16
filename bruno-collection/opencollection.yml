@@ -13,11 +13,6 @@ config:
         username: ""
         password: ""
       bypassProxy: ""
-
-request:
-  auth:
-    type: bearer
-    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI3IiwiZXhwIjoxNzk3OTczNTIxfQ.v8i5fPBGfLpKYuYTJaIf744Cw-WocTOKCuT4pWLXYLo
 bundled: false
 extensions:
   bruno:

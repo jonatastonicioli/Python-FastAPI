@@ -6,12 +6,12 @@ info:
 http:
   method: GET
   url: http://127.0.0.1:8000/auth/refresh
+  headers:
+    - name: Authorization
+      value: Bearer  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI3IiwiZXhwIjoxNzk3OTczNTIxfQ.v8i5fPBGfLpKYuYTJaIf744Cw-WocTOKCuT4pWLXYLo
   body:
     type: json
-    data: |-
-      {
-        "token":"dsadsadsa"
-      }
+    data: ""
   auth: inherit
 
 settings:
