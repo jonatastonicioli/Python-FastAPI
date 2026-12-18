@@ -4,8 +4,16 @@ info:
   seq: 3
 
 http:
-  method: GET
-  url: http://127.0.0.1:8000/criar_conta
+  method: POST
+  url: http://127.0.0.1:8000/auth/criar_conta
+  body:
+    type: json
+    data: |-
+      {
+        "nome": "jon",
+        "email": "jon",
+        "senha": "jon"
+      }
   auth: inherit
 
 settings:

@@ -25,4 +25,11 @@ class PedidoSchema(BaseModel): #pedido nao recebe nem id nem status nem valor ne
 class LoginSchema(BaseModel):
     email: str
     senha: str
+
+class ItemPedidoSchema(BaseModel):
+    quantidade: int
+    sabor: str
+    tamanho: str
+    preco_unitario: float
+
     

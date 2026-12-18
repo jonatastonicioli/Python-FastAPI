@@ -51,6 +51,10 @@ class Pedido(Base):
         self.usuario = usuario
         self.preco = preco
 
+    def calcular_preco(self): #percorre todos os itens do pedido, soma os valores de cada item do pedido, edita no campo preco o valor final do preco do pedido
+         ...
+         self.preco = 10
+
 class ItensPedido (Base):
     __tablename__ = "itens_pedido"
     id = Column("id", Integer, primary_key=True, autoincrement=True)
@@ -60,11 +64,12 @@ class ItensPedido (Base):
     preco_unitario= Column("preco_unitario", Float)
     pedido = Column("pedido", ForeignKey("pedidos.id"))
 
-    def __init__(self, quantidade,sabor,tamanho,preco_unitario):
+    def __init__(self, quantidade,sabor,tamanho,preco_unitario,pedido):
         self.quantidade = quantidade
         self.sabor= sabor
         self.tamanho = tamanho
         self.preco_unitario = preco_unitario
+        self.pedido = pedido
 
 
 
